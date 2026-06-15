@@ -1,66 +1,318 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ⚡ Laravel 10 Events & Listeners
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+This project demonstrates how to implement **Events and Listeners** in Laravel 10. Events allow you to separate business logic from your controllers by triggering actions when something happens in your application.
 
-## About Laravel
+Instead of placing all logic inside a controller, Laravel Events make your code cleaner, more organized, and easier to maintain.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## ❓ Why Use Events & Listeners?
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Events and Listeners are useful when:
 
-## Learning Laravel
+* You want to keep controllers clean and lightweight.
+* Multiple actions need to happen after a single event.
+* You want to decouple application logic.
+* You need to send emails, notifications, or update data after an action.
+* You plan to move tasks to queues for better performance.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+For example:
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+When an order is placed:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+* Send confirmation email
+* Update inventory
+* Generate invoice
+* Notify admin
 
-## Laravel Sponsors
+Instead of writing everything in the controller, you trigger an event and let listeners handle the rest.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+---
 
-### Premium Partners
+## 🧩 What This Project Contains
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+✅ Order creation functionality
 
-## Contributing
+✅ Custom Event (`OrderPlaced`)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+✅ Custom Listener (`SendOrderConfirmation`)
 
-## Code of Conduct
+✅ Event registration in EventServiceProvider
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+✅ Event dispatching from controller
 
-## Security Vulnerabilities
+✅ Example order placement route
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+✅ Clean separation of business logic
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## 🛠️ Tech Stack
+
+| Tool         | Purpose                    |
+| ------------ | -------------------------- |
+| Laravel 10   | PHP Framework              |
+| Eloquent ORM | Database Operations        |
+| Events       | Application Event Handling |
+| Listeners    | Event Response Logic       |
+| MySQL        | Database                   |
+
+---
+
+# 🚀 Important Steps
+
+## 1️⃣ Create Event
+
+Generate an event:
+
+```bash
+php artisan make:event OrderPlaced
+```
+
+This creates:
+
+```text
+app/Events/OrderPlaced.php
+```
+
+Update the event:
+
+```php
+namespace App\Events;
+
+use Illuminate\Foundation\Events\Dispatchable;
+use Illuminate\Queue\SerializesModels;
+
+class OrderPlaced
+{
+    use Dispatchable, SerializesModels;
+
+    public $order;
+
+    public function __construct($order)
+    {
+        $this->order = $order;
+    }
+}
+```
+
+---
+
+## 2️⃣ Create Listener
+
+Generate a listener:
+
+```bash
+php artisan make:listener SendOrderConfirmation --event=OrderPlaced
+```
+
+This creates:
+
+```text
+app/Listeners/SendOrderConfirmation.php
+```
+
+Example:
+
+```php
+namespace App\Listeners;
+
+use App\Events\OrderPlaced;
+
+class SendOrderConfirmation
+{
+    public function handle(OrderPlaced $event): void
+    {
+        $order = $event->order;
+
+        // Example:
+        // Send email
+        // Update inventory
+        // Notify admin
+    }
+}
+```
+
+---
+
+## 3️⃣ Register Event & Listener
+
+Open:
+
+```text
+app/Providers/EventServiceProvider.php
+```
+
+Add:
+
+```php
+protected $listen = [
+    \App\Events\OrderPlaced::class => [
+        \App\Listeners\SendOrderConfirmation::class,
+    ],
+];
+```
+
+---
+
+## 4️⃣ Create Order Route
+
+```php
+use App\Http\Controllers\OrderController;
+
+Route::get('/order', [OrderController::class, 'placeOrder']);
+```
+
+---
+
+## 5️⃣ Dispatch Event from Controller
+
+```php
+namespace App\Http\Controllers;
+
+use App\Models\Order;
+use App\Events\OrderPlaced;
+
+class OrderController extends Controller
+{
+    public function placeOrder()
+    {
+        $order = Order::create([
+            'order_no' => 123,
+            'order_date' => now(),
+            'amount' => 24000,
+        ]);
+
+        event(new OrderPlaced($order));
+
+        return response()->json([
+            'message' => 'Order placed successfully!'
+        ]);
+    }
+}
+```
+
+---
+
+## 6️⃣ Verify Listener Execution
+
+Inside Listener:
+
+```php
+public function handle(OrderPlaced $event): void
+{
+    logger('Order confirmation listener executed.');
+}
+```
+
+Check:
+
+```text
+storage/logs/laravel.log
+```
+
+You should see:
+
+```text
+Order confirmation listener executed.
+```
+
+---
+
+## 7️⃣ Multiple Listeners for One Event
+
+Laravel allows multiple listeners for a single event.
+
+Example:
+
+```php
+protected $listen = [
+    OrderPlaced::class => [
+        SendOrderConfirmation::class,
+        UpdateInventory::class,
+        GenerateInvoice::class,
+        NotifyAdmin::class,
+    ],
+];
+```
+
+When the event fires, all listeners execute automatically.
+
+---
+
+## 8️⃣ Queue Listeners (Recommended)
+
+For tasks like sending emails:
+
+```php
+use Illuminate\Contracts\Queue\ShouldQueue;
+
+class SendOrderConfirmation implements ShouldQueue
+{
+    public function handle(OrderPlaced $event)
+    {
+        //
+    }
+}
+```
+
+Run queue worker:
+
+```bash
+php artisan queue:work
+```
+
+This improves application performance by processing tasks in the background.
+
+---
+
+## 📋 Event Flow
+
+```text
+User Visits /order
+        │
+        ▼
+OrderController
+        │
+        ▼
+Order Created
+        │
+        ▼
+OrderPlaced Event Fired
+        │
+        ▼
+SendOrderConfirmation Listener
+        │
+        ▼
+Email / Notification / Other Tasks
+```
+
+---
+
+## 📌 Useful Commands
+
+```bash
+# Create Event
+php artisan make:event OrderPlaced
+
+# Create Listener
+php artisan make:listener SendOrderConfirmation --event=OrderPlaced
+
+# View Registered Events
+php artisan event:list
+
+# Clear Cache
+php artisan optimize:clear
+
+# Start Queue Worker
+php artisan queue:work
+
+# Start Development Server
+php artisan serve
+```
+
+---
+
+## 🎯 Key Takeaway
+
+Events and Listeners help keep your Laravel applications clean, scalable, and maintainable by separating business logic from controllers. They are especially useful when multiple actions need to occur after a single event, such as order processing, notifications, and background jobs.
